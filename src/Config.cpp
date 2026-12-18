@@ -33,6 +33,7 @@ void Config::Load() {
   if (auto const* t = v.Find("convertTrails"); t && t->IsBool()) convertTrails = t->AsBool();
   if (auto const* x = v.Find("convertNotes"); x && x->IsBool()) convertNotes = x->AsBool();
   if (auto const* tt = v.Find("trailTextures"); tt && tt->IsBool()) trailTextures = tt->AsBool();
+  if (auto const* x = v.Find("forceGameColour"); x && x->IsBool()) forceGameColour = x->AsBool();
   if (auto const* u = v.Find("checkForUpdates"); u && u->IsBool()) checkForUpdates = u->AsBool();
   if (auto const* n = v.Find("nightlyUpdates"); n && n->IsBool()) nightlyUpdates = n->AsBool();
   installedNightly = v.GetString("installedNightly").value_or("");
@@ -65,6 +66,7 @@ void Config::Save() const {
   v.Set("convertTrails", convertTrails);
   v.Set("convertNotes", convertNotes);
   v.Set("trailTextures", trailTextures);
+  v.Set("forceGameColour", forceGameColour);
   v.Set("checkForUpdates", checkForUpdates);
   v.Set("nightlyUpdates", nightlyUpdates);
   v.Set("installedNightly", installedNightly);

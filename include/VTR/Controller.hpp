@@ -51,7 +51,9 @@ class Controller {
   // Called when the menu opens: indexes (incrementally) without a button press.
   void AutoIndex();
   void Select(int index);
-  void StartConvert();
+  // notesOnly (0.2.7): converts only the map's notes, chains and bombs.
+  void StartConvert(bool notesOnly = false);
+  bool CanConvertNotes() const;
   void StartTryOn();
   void CheckUpdates();
 

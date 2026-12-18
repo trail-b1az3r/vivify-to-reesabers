@@ -25,6 +25,7 @@ struct Config {
   bool readAnimations = true;  // 0.1.0: sample animation clips
   bool useReadableCopy = true;  // unused since the CPU reader; kept so old configs load
   bool showPreview = true;
+  bool forceGameColour = true;  // 0.2.7: parts that follow the game colour force it (off: ReeSabers' export style)
   bool turnSaber = true;  // Export: turn the converted saber 180 degrees around Z (ReeSabers showed models upside down)
   bool relayTrailTextures = true;
   int trailTextureTurns = 3;  // 270: what the in-game guides found right for Get Your Wish and Aether

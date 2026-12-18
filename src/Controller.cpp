@@ -174,6 +174,11 @@ std::string Controller::ConvertBlocker() const {
 
 bool Controller::CanConvert() const { return ConvertBlocker().empty(); }
 
+bool Controller::CanConvertNotes() const {
+  return CanConvert() && index && selected >= 0 && static_cast<size_t>(selected) < index->maps.size() &&
+         index->maps[selected].HasCustomNotes();
+}
+
 std::string Controller::TryOnBlocker() const {
   if (!env || !env->GameSupported()) return "Unsupported game version";
   if (env->reeSabers != vtr::version::DependencyState::Ok) return vtr::version::Describe(env->reeSabers);
@@ -287,8 +292,9 @@ void Controller::Select(int i) {
   Notify();
 }
 
-void Controller::StartConvert() {
+void Controller::StartConvert(bool notesOnly) {
   if (!CanConvert()) return;
+  if (notesOnly && !CanConvertNotes()) return;
   auto map = index->maps[selected];
   auto choice = *map.bundles.Best();
   auto bundle = choice.path;
@@ -319,14 +325,17 @@ void Controller::StartConvert() {
   // Everything runs on this thread: the saber is read straight from the
   // bundle file (vtr/BundleSaber.hpp). The map's bundle is never handed to
   // Unity, which is where every earlier conversion crash happened.
-  bool const convertNotes = config.convertNotes;
-  std::thread([this, map, bundle, origin, extract, trailTextures, turnSaber, convertNotes]() mutable {
+  bool const convertNotes = config.convertNotes || notesOnly;
+  bool const forceGameColour = config.forceGameColour;
+  std::thread([this, map, bundle, origin, extract, trailTextures, turnSaber, convertNotes, notesOnly,
+               forceGameColour]() mutable {
     vtr::ConversionResult r;  // sabers (and, merged in below, notes)
     std::string sha;
     vtr::ConvertOptions options;
     options.vtrVersion = Version();
     options.convertTrails = extract.wantTrails;
     options.trailTextures = trailTextures;
+    options.forceGameColour = forceGameColour;
     if (!turnSaber) options.modelRotation = {0, 0, 0};
     auto shown = std::make_shared<int>(0);
     extract.step = [this, shown](std::string const& step) {
@@ -335,7 +344,7 @@ void Controller::StartConvert() {
       std::string label = step.size() > 48 ? step.substr(0, 45) + "..." : step;
       OnMain([this, label]() { SetProgress(Phase::Extracting, 0.4f, "Reading: " + label); });
     };
-    bool const wantSaber = map.HasCustomSaber();
+    bool const wantSaber = !notesOnly && map.HasCustomSaber();
     bool const wantNotes = convertNotes && map.HasCustomNotes();
     try {
       Trace::Step("hash bundle");

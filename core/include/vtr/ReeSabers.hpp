@@ -94,9 +94,20 @@ json::Value GroupModule(std::string const& name, index::Vec3 pivot, index::Vec3 
 struct MaterialTextures {
   std::string main, normal, glow, metallic;  // texture ids ("" = none)
 };
+// How a part that follows the game's colour is written (0.2.7).
+struct GameColour {
+  // On (default): the colour override is forced on and multiplies the white
+  // base by the game colour (colour source 1 saber, 2 note), the way the
+  // fixed colours that do show in game are written (forced, Multiply). Off:
+  // ReeSabers' own export style (unforced, source 0), which left every such
+  // part white in game in 0.1.0-0.2.6.
+  bool force = true;
+  int source = 1;  // 1 the saber's colour, 2 the note's
+};
 // Writes a material mapping into a reezonate.custom-model module: surface,
 // transparency, culling, texture slots, tiling, UV scroll and colour mode.
-void ApplyMaterial(json::Value& module, materials::Mapping const& mapping, MaterialTextures const& textures);
+void ApplyMaterial(json::Value& module, materials::Mapping const& mapping, MaterialTextures const& textures,
+                   GameColour gameColour = {});
 
 // Puts a Time-loop driver (valueType 9) on a model module's first driver slot.
 void ApplyLoopDriver(json::Value& module, animation::Loop const& loop);

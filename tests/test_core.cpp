@@ -1056,9 +1056,15 @@ TEST(MaterialMapping) {
   CHECK(cfg->Find("TexturesSettings")->GetString("normalMapTextureId") == std::string("None"));
   json::Value saber = reesabers::CustomModelModule("Metal", "y.glb");
   reesabers::ApplyMaterial(saber, m, {});
-  CHECK(!saber.Find("Config")->Find("ForceColorOverride")->AsBool());
-  // Game colour: as ReeSabers' own exports (unforced, source 0).
-  CHECK(saber.Find("Config")->Find("ColorOverride")->GetNumber("colorSource") == 0.0);
+  // Game colour (0.2.7): forced Multiply by the saber colour (source 1).
+  CHECK(saber.Find("Config")->Find("ForceColorOverride")->AsBool());
+  CHECK(saber.Find("Config")->Find("ColorOverride")->GetNumber("colorSource") == 1.0);
+  CHECK(saber.Find("Config")->Find("ColorOverride")->GetNumber("type") == 0.0);
+  // The old export style stays available behind the setting.
+  json::Value old = reesabers::CustomModelModule("Metal", "y.glb");
+  reesabers::ApplyMaterial(old, m, {}, {false, 1});
+  CHECK(!old.Find("Config")->Find("ForceColorOverride")->AsBool());
+  CHECK(old.Find("Config")->Find("ColorOverride")->GetNumber("colorSource") == 0.0);
 }
 
 // --------------------------------------------------------------------------- 0.1.0 animation
@@ -1466,9 +1472,10 @@ TEST(NotesBecomeReeSabersNoteAndBombPresets) {
   // Body (kept, empty), arrow + dot (no dot prefab: Vivify shows the arrow one), chain link + tail.
   CHECK((types == std::set<int>{7, 8, 9, 11, 13}));
   CHECK(r.packages[1].preset.Find("RootSettings")->GetNumber("Type") == 12.0);
-  // Note parts follow the game (note) colour the way ReeSabers' exports do: no forced source.
+  // Note parts force the note colour (source 2, 0.2.7), never the saber's.
   std::string text = json::Write(notes);
-  for (char const* bad : {"\"colorSource\":1", "\"colorSource\": 1", "\"colorSource\":2", "\"colorSource\": 2"})
+  CHECK(text.find("\"colorSource\":2") != std::string::npos || text.find("\"colorSource\": 2") != std::string::npos);
+  for (char const* bad : {"\"colorSource\":1", "\"colorSource\": 1"})
     CHECK(text.find(bad) == std::string::npos);
   // Nothing to convert.
   CHECK(ConvertNotes(map, NotesSource{}, {}).status == ConversionStatus::Failed);

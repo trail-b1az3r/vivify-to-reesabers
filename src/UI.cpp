@@ -160,6 +160,7 @@ struct MainWidgets {
   BSML::CustomListTableData* list = nullptr;
   UnityEngine::UI::Button* index = nullptr;
   UnityEngine::UI::Button* convert = nullptr;
+  UnityEngine::UI::Button* convertNotes = nullptr;
   HMUI::CurvedTextMeshPro* vivify = nullptr;
   int listedGeneration = -1;
 } gMain;
@@ -338,6 +339,14 @@ void LeftViewController::DidActivate(bool firstActivation, bool, bool) {
     }));
 
     Text(parent, "Export Settings", 5, true, W);
+    BSML::Lite::AddHoverHint(row(BSML::Lite::CreateToggle(parent, "Force game colour", config.forceGameColour,
+                                                          [](bool v) {
+                                                            Config::Get().forceGameColour = v;
+                                                            Config::Get().Save();
+                                                          })),
+                             "On (default): saber and note parts that take your colours force them in ReeSabers; "
+                             "earlier versions left them white. Off: the previous way, in case your colours show "
+                             "wrong. Convert again after changing it.");
     BSML::Lite::AddHoverHint(row(BSML::Lite::CreateToggle(parent, "Flip saber", config.turnSaber,
                                                           [](bool v) {
                                                             Config::Get().turnSaber = v;
@@ -515,6 +524,12 @@ void MainViewController::DidActivate(bool firstActivation, bool, bool) {
                              "VTR finds new maps by itself when this menu opens. Rescan reads every map again.");
     gMain.convert = BSML::Lite::CreateUIButton(buttons->get_transform(), "Convert",
                                                []() { Controller::Get().StartConvert(); });
+    // 0.2.7: the map's notes, chains and bombs alone.
+    gMain.convertNotes = BSML::Lite::CreateUIButton(buttons->get_transform(), "Convert Notes",
+                                                    []() { Controller::Get().StartConvert(true); });
+    BSML::Lite::AddHoverHint(gMain.convertNotes->get_gameObject(),
+                             "Converts only the map's notes, chains and bombs into ReeSabers Note and Bomb presets, "
+                             "not its saber.");
 
     // 4. Installed Vivify-Quest version, below the panel.
     gMain.vivify = Text(root->get_transform(), "", 3, false, W, 8);
@@ -592,6 +607,7 @@ void MainViewController::Refresh() {
 
   gMain.index->set_interactable(c.CanIndex());
   gMain.convert->set_interactable(c.CanConvert());
+  if (gMain.convertNotes) gMain.convertNotes->set_interactable(c.CanConvertNotes());
   auto const& env = c.env;
   std::string vivify = "Vivify-Quest: ";
   vivify += env && env->vivifyVersion ? "v" + *env->vivifyVersion : "<color=#ff6060>not installed</color>";

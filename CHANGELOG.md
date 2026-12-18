@@ -4,6 +4,11 @@
 
 ---
 
+## v0.2.7 - unreleased
+
+* Fixed (needs re-testing): white saber parts and white notes. Every part that takes your colours (most map sabers and every note; Get Your Wish only looked right because its parts have fixed black and white) was written with its colour override switched off, which ReeSabers ignores on a custom model, so the white base showed. Such parts now force the override and multiply the white base by your colour (colour source 1, the saber colour; 2, the note colour on note presets), the way the fixed colours that do show are written. New Export setting "Force game colour" (on) brings the old way back if colours now show wrong. Convert again to get it
+* Added: "Convert Notes" button beside Convert: converts only the map's notes, chains and bombs, not its saber
+
 ## v0.2.6 - unreleased
 
 * Fixed (needs re-testing): the 3D preview crashing the game as soon as a conversion finished. Its frame loop rescheduled itself with BSML's Schedule(), which runs the function at once when called on the main thread, so the loop called itself without end until the game ran out of stack. It now waits for the next frame. This crash also stopped the finished presets from being installed, so colour fixes since 0.2.3 may never have reached ReeSabers: convert again with this version

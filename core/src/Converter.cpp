@@ -265,7 +265,7 @@ HandOutput BuildHand(std::string const& label, std::string const& presetName, st
         add(mapping.metallicMap, tex.metallic, "metallic map");
 
         json::Value module = reesabers::CustomModelModule(matName, modelId);
-        reesabers::ApplyMaterial(module, mapping, tex);
+        reesabers::ApplyMaterial(module, mapping, tex, {options.forceGameColour, options.gameColourSource});
         // Animation on these parts: first matching loop driver / UV scroll.
         for (auto const& loop : anim.loops) {
           bool applies = false;
@@ -501,10 +501,9 @@ ConversionResult Convert(index::MapEntry const& map, SaberSource const& source, 
 namespace {
 // Note parts follow the note's colour (ReeSabers colour source 2), where a
 // saber part follows the saber's (1): Vivify-Quest tints note prefabs' _Color
-// with the note colour.
+// with the note colour. ConvertNotes sets that source on its part options
+// (0.2.7), so ApplyMaterial has already written it.
 void UseNoteColour(json::Value& module) {
-  // Layers that follow the game colour already carry ReeSabers' default
-  // (unforced, source 0), which in a notes preset is the note colour.
   (void)module;
 }
 }  // namespace
@@ -547,6 +546,7 @@ ConversionResult ConvertNotes(index::MapEntry const& map, NotesSource const& sou
   };
   ConvertOptions partOptions = options;
   partOptions.convertTrails = false;
+  partOptions.gameColourSource = 2;  // the note's colour
   for (auto const& t : targets) {
     auto const* part = source.Part(t.kind);
     if (part == nullptr) continue;

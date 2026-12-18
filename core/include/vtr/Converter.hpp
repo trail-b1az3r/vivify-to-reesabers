@@ -27,6 +27,10 @@ struct ConvertOptions {
   // We can accomplish this by flipping it 180 degrees around either X or Y.
   //This flips it upside down, which is now visually right side up. You're welcome.
   index::Vec3 modelRotation {180, 0, 0};
+  // 0.2.7: parts that follow the game colour force it (see
+  // reesabers::GameColour); off writes ReeSabers' export style instead.
+  bool forceGameColour = true;
+  int gameColourSource = 1;  // set to 2 (note colour) for note presets
 };
 
 enum class ConversionStatus { Success, PartialSuccess, Failed };

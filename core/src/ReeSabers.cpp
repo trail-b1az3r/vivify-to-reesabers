@@ -493,7 +493,8 @@ json::Value GroupModule(std::string const& name, index::Vec3 pivot, index::Vec3 
   return m;
 }
 
-void ApplyMaterial(json::Value& module, materials::Mapping const& map, MaterialTextures const& tex) {
+void ApplyMaterial(json::Value& module, materials::Mapping const& map, MaterialTextures const& tex,
+                   GameColour gameColour) {
   auto* cfg = module.FindMut("Config");
   auto* mat = cfg->FindMut("MaterialSettings");
   Color base = map.followsSaberColor ? Color{1, 1, 1, 0} : Color{map.fixedColor.r, map.fixedColor.g, map.fixedColor.b, 0};
@@ -516,11 +517,22 @@ void ApplyMaterial(json::Value& module, materials::Mapping const& map, MaterialT
   // Colour: follow the game's saber colour (as Vivify-Quest tints _Color), or
   // force the material's own colour: Multiply by white keeps base colour.
   auto* co = cfg->FindMut("ColorOverride");
-  if (map.followsSaberColor) {
-    // Exactly what ReeSabers' own exported presets carry on every layer that
-    // takes the game colour: no forced override, source 0. (Community tools
-    // disagree on what the source numbers mean; in game, VTR's earlier
-    // source 1/2 settings left note layers white.)
+  if (map.followsSaberColor && gameColour.force) {
+    // 0.2.7: forced, Multiply, colour source 1 (saber) or 2 (note) over the
+    // white base. Every earlier "follow the game colour" left the override
+    // unforced (0.1.0-0.2.3 source 1, 0.2.4-0.2.6 source 0), and ReeSabers
+    // ignores an unforced override on a custom model: the parts stayed white.
+    // Forced Multiply is what the fixed colours use, and those do show
+    // (Get Your Wish's black and white parts).
+    cfg->Set("ForceColorOverride", true);
+    co->Set("type", 0);  // Multiply
+    co->Set("hue", 0.0);
+    co->Set("saturation", 0.0);
+    co->Set("value", 1.0);
+    co->Set("colorSource", gameColour.source);
+  } else if (map.followsSaberColor) {
+    // ReeSabers' own export style (0.2.4-0.2.6), kept behind the "Game colour"
+    // setting: no forced override, source 0.
     cfg->Set("ForceColorOverride", false);
     co->Set("type", 0);
     co->Set("hue", 0.0);
